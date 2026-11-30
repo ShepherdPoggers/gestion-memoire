@@ -70,10 +70,6 @@ unsigned createMask(unsigned a, unsigned b)
 //////////////////////////////////////////////////////////
 int main()
 {
-	
-	
-	
-	
 	//Initialisation et déclarations
 	int memPhysique[256] = {0}; //Mémoire physique
 	int adressePhysique[1000] = {0}; //Adresses Physiques
@@ -81,7 +77,17 @@ int main()
 	std::vector<int>adresseLogique; //Adresses Logiques
 	
 	//Lire le fichier d'adresses à traduire
+	std::ifstream fichier("adresses.txt");
 
+	if (!fichier) {
+		std::cerr << "Impossible d'ouvrir adresses.txt\n";
+		return 1;
+	}
+
+	int adresse;
+	while (fichier >> adresse) {
+		adresseLogique.push_back(adresse);
+	}
 
 	//Traduire l'adresse physique en adresse logique
 	//1. Traduire l'entier en bits
@@ -100,11 +106,14 @@ int main()
 	//Boucler sur les 1000 adresses
 	for(int i =0; i< adresseLogique.size() ; i++)
 	{
-			
-		//Traduire en bits, EXEMPLE
+		std::bitset<8> page = 0;
+		std::bitset<8> offset = 0;
+
+		//Traduire en bits
 		std::bitset<16>A = adresseLogique[i];
-		//EXEMPLE DE SYNTAXE POUR UTILISER LE MASQUE
-		result = r & A;
+
+		offset = A & r;
+		page = A & r2;
 		
 		
 		//ETC...
