@@ -5,7 +5,7 @@ CXXFLAGS = -std=c++17 -Wall -Wextra -Wpedantic
 
 all: projet
 
-projet: page.cpp
+projet: devoir3_etudiant.cpp
 	$(CXX) $(CPPFLAGS) $(CXXFLAGS) $(LDFLAGS) -o $@ $< $(LDLIBS)
 
 clean:

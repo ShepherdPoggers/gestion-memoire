@@ -4,6 +4,17 @@
 #include <system_error>
 #include <bitset>
 
+unsigned createMask(unsigned a, unsigned b)
+{
+
+    unsigned r = 0;
+    for (unsigned i = a; i <= b; i++)
+    {
+        r |= 1 << i;
+    }
+    return r;
+}
+
 int main(int argc, char *argv[])
 {
     if (argc != 2)
@@ -24,12 +35,29 @@ int main(int argc, char *argv[])
         return 1;
     }
 
-    std::bitset<16> bits(valeur);
-    int gauche = (valeur >> 8) & 0xFF;
-    int droite = valeur & 0xFF;
-    std::cout << valeur << " sur 16 bits est : " << bits << std::endl;
-    std::cout << "Numéro de page : " << gauche << " | " << std::bitset<8>(gauche) << std::endl;
-    std::cout << "Offeset : " << droite << " | " << std::bitset<8>(droite) << std::endl; 
+    unsigned r = 0;
+    r = createMask(0, 7);
 
+    // Créer un masque pour lire juste les bits 8 à 15 (page)
+    unsigned r2 = 0;
+    r2 = createMask(8, 15);
+    int page = 0;
+    int offset = 0;
+
+    // Traduire en bits
+    int A = valeur;
+
+    offset = (A & r);
+    page = (A & r2) >> 8;
+
+    // ETC...
+
+    // Vecteurs de page et d'offset
+    // ETC...
+
+    // Vecteurs de page et d'offset
+
+    std::cout << (page) << " | " << std::bitset<8>(page) << std::endl;
+    std::cout << (offset) << " | " << std::bitset<8>(offset) << std::endl;
     return 0;
 }
