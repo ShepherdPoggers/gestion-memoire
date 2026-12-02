@@ -15,7 +15,7 @@
 #include <string>
 
 #define PAGE_t 256 // Taille d'une page (256 bytes)
-#define TLB_t 16 // Nombre d'element dans le TLB
+#define TLB_t 16   // Nombre d'element dans le TLB
 ////////////////////////////////////////////////////////////////
 // Cette fonction retourne la valeur du byte signé
 // Créé par:
@@ -25,10 +25,13 @@
 ////////////////////////////////////////////////////////////////
 int fct_SignedByte(int cadre, int offset, int memoirePrincipal[][PAGE_t])
 {
+
 	int octet = memoirePrincipal[cadre][offset];
+	// Transformation du 0 à 256 en -128 à 127
 	return octet >= 128 ? octet - 256 : octet;
 }
 
+// Utilisation d'une struct pour simplifié le TLB
 struct EntreeTLB
 {
 	int page = -1;
@@ -69,6 +72,7 @@ int main()
 	int adressePhysique[1000] = {0};	// Adresses Physiques
 	int tablePage[256][2] = {0};		// Table de page
 	std::vector<int> adresseLogique;	// Adresses Logiques
+	// TLB, on y met TLB_t entrée possible
 	EntreeTLB tlb[TLB_t];
 	int succesTLB = 0;
 	int defautsPage = 0;
@@ -134,23 +138,27 @@ int main()
 		{
 			if (tlb[j].page == page)
 			{
+
 				entreeTLB = j;
 				break;
 			}
 		}
 
+		// TLB find
 		if (entreeTLB != -1)
 		{
 			cadre = tlb[entreeTLB].cadre;
 			tlb[entreeTLB].derniereUtilisation = i;
 			succesTLB++;
 		}
+		// TLB miss
 		else
 		{
-			// page miss
+			// page fault
 			if (tablePage[page][1] != 1)
 			{
 				defautsPage++;
+				// On load le disque, pour aller chercher dans RAM virtuelle
 				std::ifstream disque("simuleDisque.bin", std::ios::binary);
 				if (!disque)
 				{
@@ -169,35 +177,38 @@ int main()
 				{
 					memPhysique[prochainCadre][j] = tampon[j];
 				}
+				// On ferme le disque
+				disque.close();
 
 				tablePage[page][0] = prochainCadre;
 				tablePage[page][1] = 1;
 				prochainCadre++;
 			}
 
-			// Calcul de l'adresse physique
+			// Récupère le numéro du cadre (frame number)
 			cadre = tablePage[page][0];
 
 			// Choisir une entrée libre ou la moins récemment utilisé (LRU)
 			int remplacement = 0;
 			for (int j = 0; j < TLB_t; j++)
 			{
+				// On choisi en priorité une page libre
 				if (tlb[j].page == -1)
 				{
 					remplacement = j;
 					break;
 				}
-
+				// On recherche la page la moins récemment utilisé 
 				if (tlb[j].derniereUtilisation <
 					tlb[remplacement].derniereUtilisation)
 				{
 					remplacement = j;
 				}
 			}
-
+			// Remplacement de l'entrée du TLB
 			tlb[remplacement] = {page, cadre, static_cast<int>(i)};
 		}
-
+		// calcul de l'adresse physique
 		adressePhysique[i] = cadre * PAGE_t + offset;
 	}
 
@@ -218,7 +229,7 @@ int main()
 			   << std::endl;
 	}
 	sortie.close();
-
+	// Permet d'éviter une division par 0
 	if (!adresseLogique.empty())
 	{
 		double tauxSuccesTLB =
@@ -227,8 +238,12 @@ int main()
 		double tauxDefautsPage =
 			100.0 * defautsPage / adresseLogique.size();
 
-		std::cout << std::endl << "Taux de succès TLB : " << tauxSuccesTLB << std::endl;
+		std::cout << std::endl
+				  << "Taux de succès TLB : " << tauxSuccesTLB << std::endl;
 		std::cout << "Taux de défauts de page : " << tauxDefautsPage << std::endl;
+	}
+	else{
+		std::cout << "Adresse vide, impossible de calculer le ratio" << std::endl;
 	}
 
 	return 0;
